@@ -353,14 +353,14 @@ static void SyncStatus(char* text, size_t size)
     double speed;
 
     if (sRefreshHz <= 0)
-        SDL_snprintf(text, size, "Frecuencia de la pantalla desconocida: se usa el reloj de la GBA (59,73 Hz).");
+        SDL_snprintf(text, size, "Display refresh rate unknown: using the GBA clock (59.73 Hz).");
     else if (sSyncDivisor)
-        SDL_snprintf(text, size, "Pantalla a %.2f Hz: el juego va a %.2f fps (%+.2f %%).", sRefreshHz,
+        SDL_snprintf(text, size, "Display at %.2f Hz: game runs at %.2f fps (%+.2f %%).", sRefreshHz,
                      sRefreshHz / sSyncDivisor, (sSyncSpeed - 1.0) * 100.0);
     else if (PortPacing_LockToDisplay(sRefreshHz, &divisor, &speed))
-        SDL_snprintf(text, size, "Pantalla a %.2f Hz: el juego va a 59,73 fps (reloj de la GBA).", sRefreshHz);
+        SDL_snprintf(text, size, "Display at %.2f Hz: game runs at 59.73 fps (GBA clock).", sRefreshHz);
     else
-        SDL_snprintf(text, size, "Pantalla a %.2f Hz: no es multiplo de 60 Hz, se usa el reloj de la GBA.",
+        SDL_snprintf(text, size, "Display at %.2f Hz: not a multiple of 60 Hz, using the GBA clock.",
                      sRefreshHz);
     for (char* c = text; *c; c++) { // decimal comma
         if (*c == '.' && c > text && SDL_isdigit((unsigned char)c[-1]) && SDL_isdigit((unsigned char)c[1]))
@@ -638,7 +638,7 @@ static bool LoadState(int slot, char* error, size_t errorSize)
     StatePath(slot, path, sizeof(path));
     void* buf = SDL_LoadFile(path, &len);
     if (!buf) {
-        SDL_snprintf(error, errorSize, "ranura vacia");
+        SDL_snprintf(error, errorSize, "empty slot");
         return false;
     }
     const size_t size = Port_StateSize();
@@ -662,7 +662,7 @@ static bool LoadState(int slot, char* error, size_t errorSize)
     if (r != PORT_STATE_OK) {
         Port_Log("state %s: %s", path, Port_StateResultText(r));
         SDL_snprintf(error, errorSize, "%s",
-                     r == PORT_STATE_OTHER_BUILD ? "es de otra version del juego" : "archivo no valido");
+                     r == PORT_STATE_OTHER_BUILD ? "made by another version of the game" : "invalid file");
         return false;
     }
     sStateSlot = slot;
@@ -1131,9 +1131,9 @@ void Port_HostFrameBoundary(void)
         const bool load = sPendingState < 0;
         sPendingState = 0;
         if (load ? LoadState(slot, error, sizeof(error)) : SaveState(slot, error, sizeof(error)))
-            Toast(load ? "Estado %d cargado" : "Estado %d guardado", slot);
+            Toast(load ? "State %d loaded" : "State %d saved", slot);
         else
-            Toast("Estado %d: %s", slot, error);
+            Toast("State %d: %s", slot, error);
     }
     if (sMenuRequested) {
         sMenuRequested = false;
